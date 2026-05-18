@@ -1,0 +1,578 @@
+/* ═══════════════════════════════════════════════════════════════════
+   BIOINFORMÁTICA COMPUTACIONAL — MÉTODOS NUMÉRICOS
+   style.css — Estilos globales
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── VARIABLES DE COLOR ─────────────────────────────────────────── */
+:root {
+  --bg:      #060d18;
+  --panel:   #0b1628;
+  --panel2:  #0f1f35;
+  --border:  #1a3350;
+  --border2: #254870;
+
+  /* Colores de nucleótidos */
+  --dna-a:   #00e5ff;   /* Adenina  */
+  --dna-t:   #69ff47;   /* Timina   */
+  --dna-g:   #ff6d00;   /* Guanina  */
+  --dna-c:   #e040fb;   /* Citosina */
+
+  --acc:     #00e5ff;
+  --acc2:    #69ff47;
+  --warn:    #ffab40;
+  --danger:  #ff5252;
+  --muted:   #4a6880;
+  --text:    #b8d4ee;
+  --white:   #e8f4ff;
+
+  --mono:    'JetBrains Mono', monospace;
+  --sans:    'Inter', sans-serif;
+}
+
+/* ── RESET Y BASE ───────────────────────────────────────────────── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SCROLLBAR ──────────────────────────────────────────────────── */
+::-webkit-scrollbar         { width: 5px; height: 5px; }
+::-webkit-scrollbar-track   { background: #030c19; }
+::-webkit-scrollbar-thumb   { background: var(--border); border-radius: 3px; }
+
+/* ══════════════════════════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════════════════════════ */
+header {
+  position: relative;
+  padding: 2.5rem 2rem 2rem;
+  text-align: center;
+  background: radial-gradient(ellipse 80% 60% at 50% -10%, #0a2040 0%, var(--bg) 70%);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* Decoración de cadena de ADN */
+header::before {
+  content: 'ATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCGATCG';
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--mono);
+  font-size: .7rem;
+  color: #0a2a40;
+  letter-spacing: .3em;
+  word-break: break-all;
+  line-height: 1.2;
+  padding: .5rem;
+  pointer-events: none;
+  user-select: none;
+}
+
+.header-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-family: var(--mono);
+  font-size: .65rem;
+  letter-spacing: .15em;
+  color: var(--acc);
+  border: 1px solid var(--acc);
+  padding: .2em .9em;
+  border-radius: 20px;
+  margin-bottom: .9rem;
+  position: relative;
+}
+.header-chip::before { content: '⬡'; font-size: .8rem; }
+
+h1.title {
+  font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+  background: linear-gradient(120deg, var(--dna-a) 0%, var(--dna-t) 50%, var(--dna-g) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  position: relative;
+}
+
+.subtitle {
+  font-family: var(--mono);
+  font-size: .78rem;
+  color: var(--muted);
+  margin-top: .5rem;
+  position: relative;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   NAVEGACIÓN — TABS
+═══════════════════════════════════════════════════════════════════ */
+.tabs {
+  display: flex;
+  gap: .4rem;
+  padding: .8rem 1.5rem;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.tab-btn {
+  font-family: var(--mono);
+  font-size: .72rem;
+  letter-spacing: .04em;
+  padding: .4rem 1rem;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 4px;
+  transition: all .18s;
+}
+.tab-btn:hover          { border-color: var(--acc); color: var(--acc); }
+.tab-btn.active         { background: var(--acc); color: var(--bg); border-color: var(--acc); font-weight: 700; }
+
+.tab-content            { display: none; }
+.tab-content.active     { display: block; }
+
+/* ══════════════════════════════════════════════════════════════════
+   LAYOUT
+═══════════════════════════════════════════════════════════════════ */
+.container {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 1.4rem;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.1rem;
+}
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .9rem;
+}
+
+@media (max-width: 860px) {
+  .grid-2,
+  .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CARDS
+═══════════════════════════════════════════════════════════════════ */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem;
+}
+
+.card-title {
+  font-family: var(--mono);
+  font-size: .65rem;
+  letter-spacing: .16em;
+  color: var(--acc);
+  text-transform: uppercase;
+  margin-bottom: .75rem;
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.card-title::before { content: '▸'; color: var(--acc2); }
+
+/* ══════════════════════════════════════════════════════════════════
+   PILLS (botones de escenario)
+═══════════════════════════════════════════════════════════════════ */
+.pill-row {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.1rem;
+  align-items: center;
+}
+
+.pill-label {
+  font-family: var(--mono);
+  font-size: .68rem;
+  color: var(--muted);
+}
+
+.pill-hint {
+  font-family: var(--mono);
+  font-size: .66rem;
+  color: var(--muted);
+}
+
+.pill {
+  font-family: var(--mono);
+  font-size: .68rem;
+  padding: .3em 1em;
+  border-radius: 20px;
+  cursor: pointer;
+  border: 1px solid;
+  background: transparent;
+  transition: all .18s;
+}
+
+.pill-ideal                 { border-color: var(--dna-t);  color: var(--dna-t); }
+.pill-amr                   { border-color: var(--warn);   color: var(--warn); }
+.pill-bad                   { border-color: var(--danger); color: var(--danger); }
+.pill-ideal.active          { background: var(--dna-t);    color: var(--bg); }
+.pill-amr.active            { background: var(--warn);     color: var(--bg); }
+.pill-bad.active            { background: var(--danger);   color: var(--bg); }
+
+/* ══════════════════════════════════════════════════════════════════
+   VISUALIZADOR DE SECUENCIA DE ADN
+═══════════════════════════════════════════════════════════════════ */
+.dna-display {
+  font-family: var(--mono);
+  font-size: .8rem;
+  letter-spacing: .15em;
+  padding: .6rem .9rem;
+  background: #04101e;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin: .6rem 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.nt-A { color: var(--dna-a); }
+.nt-T { color: var(--dna-t); }
+.nt-G { color: var(--dna-g); }
+.nt-C { color: var(--dna-c); }
+
+/* ══════════════════════════════════════════════════════════════════
+   EDITOR DE MATRIZ
+═══════════════════════════════════════════════════════════════════ */
+.matrix-wrap {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  flex-wrap: wrap;
+  margin: .6rem 0;
+}
+
+.matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 76px);
+  gap: 4px;
+}
+
+.matrix-grid input {
+  width: 76px;
+  background: #04101e;
+  border: 1px solid var(--border);
+  color: var(--dna-a);
+  font-family: var(--mono);
+  font-size: .88rem;
+  text-align: center;
+  padding: .4rem .2rem;
+  border-radius: 4px;
+  outline: none;
+  transition: border-color .18s;
+}
+.matrix-grid input:focus {
+  border-color: var(--acc);
+  box-shadow: 0 0 0 2px #00e5ff22;
+}
+
+.vec-grid {
+  display: grid;
+  grid-template-columns: 76px;
+  gap: 4px;
+}
+
+.vec-grid input {
+  width: 76px;
+  background: #04101e;
+  border: 1px solid #254870;
+  color: var(--dna-t);
+  font-family: var(--mono);
+  font-size: .88rem;
+  text-align: center;
+  padding: .4rem .2rem;
+  border-radius: 4px;
+  outline: none;
+}
+
+.mat-bracket {
+  font-family: var(--mono);
+  font-size: 1.6rem;
+  color: var(--muted);
+  line-height: 1;
+}
+
+.mat-eq {
+  font-family: var(--mono);
+  font-size: 1.8rem;
+  color: var(--muted);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   PARÁMETROS
+═══════════════════════════════════════════════════════════════════ */
+.params-row {
+  display: flex;
+  gap: .8rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  margin: .9rem 0;
+}
+
+.param-group {
+  display: flex;
+  flex-direction: column;
+  gap: .25rem;
+}
+
+.param-group label {
+  font-family: var(--mono);
+  font-size: .62rem;
+  color: var(--muted);
+  letter-spacing: .1em;
+}
+
+.param-group input,
+.param-group select {
+  background: #04101e;
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: .82rem;
+  padding: .32rem .55rem;
+  border-radius: 4px;
+  outline: none;
+  width: 145px;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BOTONES
+═══════════════════════════════════════════════════════════════════ */
+.btn {
+  font-family: var(--mono);
+  font-size: .73rem;
+  letter-spacing: .06em;
+  padding: .5rem 1.3rem;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.btn-p              { background: var(--acc); color: var(--bg); font-weight: 700; }
+.btn-p:hover        { filter: brightness(1.15); }
+.btn-s              { background: transparent; border: 1px solid var(--acc); color: var(--acc); }
+.btn-s:hover        { background: #00e5ff18; }
+
+.btn-row {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CONSOLA DE RESULTADOS
+═══════════════════════════════════════════════════════════════════ */
+.console {
+  background: #030c19;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: .9rem 1rem;
+  font-family: var(--mono);
+  font-size: .75rem;
+  line-height: 1.75;
+  max-height: 300px;
+  overflow-y: auto;
+  margin-top: .7rem;
+}
+
+.log-ok   { color: var(--dna-t); }
+.log-warn { color: var(--warn); }
+.log-err  { color: var(--danger); }
+.log-info { color: var(--acc); }
+.log-h {
+  color: var(--white);
+  font-weight: 700;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: .3rem;
+  margin-bottom: .4rem;
+}
+.log-seq { color: var(--dna-c); font-size: .7rem; letter-spacing: .1em; }
+
+/* ══════════════════════════════════════════════════════════════════
+   TARJETAS DE CONDICIONAMIENTO (κ)
+═══════════════════════════════════════════════════════════════════ */
+.kappa-row {
+  display: flex;
+  gap: .8rem;
+  flex-wrap: wrap;
+  margin: .6rem 0;
+}
+
+.kappa-card {
+  flex: 1;
+  min-width: 160px;
+  padding: .75rem 1rem;
+  border-radius: 6px;
+  border: 1px solid;
+  font-family: var(--mono);
+}
+
+.kc-good { border-color: var(--dna-t); }
+.kc-warn { border-color: var(--warn); }
+.kc-bad  { border-color: var(--danger); background: #1a050a; }
+
+.kc-val  { font-size: 1.35rem; font-weight: 700; }
+.kc-lbl  { font-size: .6rem; color: var(--muted); margin-top: .2rem; letter-spacing: .08em; }
+
+.cond-box {
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--muted);
+  line-height: 1.8;
+  margin-top: .5rem;
+  padding: .6rem .8rem;
+  background: #030c19;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   GRÁFICOS (Chart.js)
+═══════════════════════════════════════════════════════════════════ */
+.chart-wrap {
+  position: relative;
+  height: 290px;
+  background: #030c19;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: .4rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   CANVAS TRES.JS — VISUALIZACIÓN 3D
+═══════════════════════════════════════════════════════════════════ */
+#three-cv {
+  width: 100%;
+  height: 420px;
+  background: #030c19;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  display: block;
+  cursor: grab;
+}
+#three-cv:active { cursor: grabbing; }
+
+.geo-info-box {
+  font-family: var(--mono);
+  font-size: .72rem;
+  color: var(--muted);
+  margin-top: .8rem;
+  padding: .6rem .8rem;
+  background: #030c19;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   TABLA COMPARATIVA
+═══════════════════════════════════════════════════════════════════ */
+.res-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: .73rem;
+}
+
+.res-table th {
+  background: #0a1e38;
+  color: var(--acc);
+  padding: .5rem .8rem;
+  border-bottom: 1px solid var(--border);
+  letter-spacing: .08em;
+  text-align: left;
+}
+
+.res-table td {
+  padding: .45rem .8rem;
+  border-bottom: 1px solid #0d2040;
+  color: var(--text);
+}
+
+.res-table tr:hover td { background: #0a1e38; }
+
+.c-ok   { color: var(--dna-t)  !important; font-weight: 700; }
+.c-warn { color: var(--warn)   !important; }
+.c-err  { color: var(--danger) !important; }
+.c-mut  { color: var(--muted)  !important; }
+
+.table-note {
+  font-family: var(--mono);
+  font-size: .64rem;
+  color: var(--muted);
+  margin-top: .7rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   BLOQUES DE PSEUDOCÓDIGO
+═══════════════════════════════════════════════════════════════════ */
+.algo {
+  background: #030c19;
+  border-left: 3px solid var(--acc);
+  padding: .7rem 1rem;
+  font-family: var(--mono);
+  font-size: .73rem;
+  line-height: 1.9;
+  color: #7ab0d0;
+  margin: .4rem 0;
+  border-radius: 0 5px 5px 0;
+}
+
+/* Sintaxis del pseudocódigo */
+.kw { color: var(--acc); }
+.cm { color: var(--muted); font-style: italic; }
+.vr { color: var(--dna-t); }
+.nm { color: var(--warn); }
+
+.algo-note {
+  font-family: var(--mono);
+  font-size: .65rem;
+  color: var(--muted);
+  margin-top: .4rem;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════════════════════════════ */
+footer {
+  text-align: center;
+  padding: 1.8rem;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: .65rem;
+  color: var(--muted);
+  margin-top: 3rem;
+}

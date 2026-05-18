@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bioinformática Computacional | Métodos Numéricos</title>
+
+  <!-- Fuentes -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Librerías CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+
+  <!-- Estilos propios -->
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     HEADER
+═══════════════════════════════════════════════ -->
+<header>
+  <div class="header-chip">MÉTODOS NUMÉRICOS · BIOINFORMÁTICA · ABRIL 2026</div>
+  <h1 class="title">Bioinformática Computacional</h1>
+  <p class="subtitle">Alineamiento de Genomas · Análisis de Expresión Génica · Resistencia Antimicrobiana</p>
+  <p class="subtitle" style="margin-top:.3rem">
+    x₁: Frecuencia Alélica &nbsp;·&nbsp; x₂: Tasa de Mutación &nbsp;·&nbsp; x₃: Presión de Selección
+  </p>
+</header>
+
+<!-- ══════════════════════════════════════════════
+     NAVEGACIÓN POR PESTAÑAS
+═══════════════════════════════════════════════ -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="switchTab('solver', this)">⚙ Solver Genómico</button>
+  <button class="tab-btn"        onclick="switchTab('convergencia', this)">📈 Convergencia</button>
+  <button class="tab-btn"        onclick="switchTab('geo3d', this)">🧬 Geometría 3D</button>
+  <button class="tab-btn"        onclick="switchTab('comparativa', this)">📊 Comparativa</button>
+  <button class="tab-btn"        onclick="switchTab('algoritmos', this)">📘 Algoritmos</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════
+     TAB 1 — SOLVER GENÓMICO
+═══════════════════════════════════════════════ -->
+<div id="tab-solver" class="tab-content active">
+  <div class="container">
+
+    <!-- Botones de escenario -->
+    <div class="pill-row" style="margin-top:1rem">
+      <span class="pill-label">Cargar escenario:</span>
+      <button class="pill pill-ideal active" onclick="loadScene('ideal', this)">🧬 Equilibrio HWE</button>
+      <button class="pill pill-amr"          onclick="loadScene('amr', this)">🦠 Resistencia AMR</button>
+      <button class="pill pill-bad"          onclick="loadScene('bad', this)">⚠ Parálogos BRCA1/P1</button>
+    </div>
+
+    <!-- Secuencia de ADN decorativa -->
+    <div class="dna-display" id="dna-seq">
+      <span class="nt-A">A</span><span class="nt-T">T</span><span class="nt-C">C</span><span class="nt-G">G</span>
+      <span class="nt-A">A</span><span class="nt-T">T</span><span class="nt-C">C</span><span class="nt-G">G</span>
+      <span class="nt-A">A</span><span class="nt-T">T</span><span class="nt-C">C</span><span class="nt-G">G</span>
+      &nbsp;&nbsp;←  locus de análisis  →&nbsp;&nbsp;
+      <span class="nt-G">G</span><span class="nt-C">C</span><span class="nt-T">T</span><span class="nt-A">A</span>
+      <span class="nt-G">G</span><span class="nt-C">C</span><span class="nt-T">T</span><span class="nt-A">A</span>
+    </div>
+
+    <div class="grid-2">
+
+      <!-- Editor de matriz -->
+      <div class="card">
+        <div class="card-title">Sistema Lineal Ax = b — Editable</div>
+        <div class="matrix-wrap">
+          <span class="mat-bracket">[</span>
+          <div class="matrix-grid">
+            <input type="number" id="a00" value="4">
+            <input type="number" id="a01" value="2">
+            <input type="number" id="a02" value="1">
+            <input type="number" id="a10" value="1">
+            <input type="number" id="a11" value="5">
+            <input type="number" id="a12" value="2">
+            <input type="number" id="a20" value="2">
+            <input type="number" id="a21" value="1">
+            <input type="number" id="a22" value="4">
+          </div>
+          <span class="mat-bracket">]</span>
+          <span class="mat-eq">x =</span>
+          <div class="vec-grid">
+            <input type="number" id="b0" value="3.2">
+            <input type="number" id="b1" value="1.58">
+            <input type="number" id="b2" value="2.16">
+          </div>
+        </div>
+
+        <div class="params-row">
+          <div class="param-group">
+            <label>MÉTODO NUMÉRICO</label>
+            <select id="sel-method">
+              <option value="jacobi">Jacobi</option>
+              <option value="gauss">Gauss-Seidel</option>
+              <option value="sor">SOR</option>
+              <option value="gcp">Grad. Conj. Precondicionado</option>
+              <option value="lu">Factorización LU</option>
+            </select>
+          </div>
+          <div class="param-group">
+            <label>TOLERANCIA</label>
+            <input type="text" id="tol" value="1e-6">
+          </div>
+          <div class="param-group">
+            <label>MAX ITERACIONES</label>
+            <input type="number" id="maxiter" value="500">
+          </div>
+          <div class="param-group" id="sor-grp" style="display:none">
+            <label>ω (SOR)</label>
+            <input type="number" id="omega" value="1.2" step="0.05" min="0.1" max="1.99">
+          </div>
+          <div class="param-group">
+            <label>PUNTO INICIAL x₀</label>
+            <select id="x0-type">
+              <option value="zeros">Ceros [0,0,0]</option>
+              <option value="ones">Unos [1,1,1]</option>
+              <option value="rand">Aleatorio</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn btn-p" onclick="runSolver()">▶ Resolver</button>
+          <button class="btn btn-s" onclick="runAll()">▶▶ Todos los métodos</button>
+          <button class="btn btn-s" onclick="clearConsole()">✕ Limpiar</button>
+        </div>
+      </div>
+
+      <!-- Análisis de condicionamiento -->
+      <div class="card">
+        <div class="card-title">Análisis de Condicionamiento</div>
+        <div class="kappa-row">
+          <div class="kappa-card kc-good" id="kc1">
+            <div class="kc-val" id="kc-kappa" style="color:var(--dna-t)">—</div>
+            <div class="kc-lbl">κ(A) — NÚMERO DE CONDICIÓN</div>
+          </div>
+          <div class="kappa-card kc-good" id="kc2">
+            <div class="kc-val" id="kc-det" style="color:var(--dna-t)">—</div>
+            <div class="kc-lbl">det(A)</div>
+          </div>
+          <div class="kappa-card kc-good" id="kc3">
+            <div class="kc-val" id="kc-rho" style="color:var(--dna-t)">—</div>
+            <div class="kc-lbl">ρ(G_Jacobi) — RADIO ESPECTRAL</div>
+          </div>
+        </div>
+        <div id="cond-txt" class="cond-box">Cargando análisis...</div>
+        <button class="btn btn-s" style="margin-top:.7rem;font-size:.68rem" onclick="analyzeMatrix()">
+          🔬 Analizar condicionamiento
+        </button>
+      </div>
+
+    </div><!-- /grid-2 -->
+
+    <!-- Consola -->
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">Consola de Resultados — Pipeline Bioinformático</div>
+      <div class="console" id="console">
+        <div class="log-h">Sistema listo · Selecciona un escenario y presiona ▶ Resolver</div>
+        <div class="log-info">Variables: x₁=Frecuencia alélica · x₂=Tasa de mutación · x₃=Presión de selección</div>
+        <div class="log-seq">Herramientas relacionadas: GATK HaplotypeCaller · BWA-MEM · Salmon · BEAST2</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 2 — CONVERGENCIA
+═══════════════════════════════════════════════ -->
+<div id="tab-convergencia" class="tab-content">
+  <div class="container">
+    <div class="grid-2" style="margin-top:1rem">
+      <div class="card">
+        <div class="card-title">Error vs Iteración — Equilibrio HWE (Caso Ideal)</div>
+        <div class="chart-wrap"><canvas id="ch-ideal"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Error vs Iteración — Resistencia AMR (Caso Extremo)</div>
+        <div class="chart-wrap"><canvas id="ch-amr"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Error vs Iteración — Parálogos BRCA1/P1 (Mal Condicionado)</div>
+        <div class="chart-wrap"><canvas id="ch-bad"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Comparación SOR — Distintos ω · Caso HWE Ideal</div>
+        <div class="chart-wrap"><canvas id="ch-sor"></canvas></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1rem">
+      <button class="btn btn-p" onclick="buildAllCharts()">🔄 Regenerar gráficos</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 3 — GEOMETRÍA 3D
+═══════════════════════════════════════════════ -->
+<div id="tab-geo3d" class="tab-content">
+  <div class="container" style="margin-top:1rem">
+    <div class="card">
+      <div class="card-title">
+        Visualización 3D — Planos en ℝ³ (x₁=Frec. Alélica, x₂=Mutación, x₃=Selección)
+      </div>
+      <div class="pill-row">
+        <button class="pill pill-ideal" onclick="initThree('ideal')">Equilibrio HWE</button>
+        <button class="pill pill-amr"   onclick="initThree('amr')">Resistencia AMR</button>
+        <button class="pill pill-bad"   onclick="initThree('bad')">Parálogos BRCA1/P1</button>
+        <span class="pill-hint">🖱 Arrastra para rotar · Scroll = zoom</span>
+      </div>
+      <canvas id="three-cv"></canvas>
+      <div id="geo-info" class="geo-info-box"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 4 — TABLA COMPARATIVA
+═══════════════════════════════════════════════ -->
+<div id="tab-comparativa" class="tab-content">
+  <div class="container" style="margin-top:1rem">
+    <div class="card">
+      <div class="card-title">Tabla Comparativa de Desempeño — Tolerancia 10⁻⁶</div>
+      <div style="overflow-x:auto">
+        <table class="res-table">
+          <thead>
+            <tr>
+              <th>MÉTODO</th>
+              <th>Iter. HWE</th>
+              <th>Iter. AMR</th>
+              <th>Iter. Mal C.</th>
+              <th>Conv. HWE</th>
+              <th>Conv. AMR</th>
+              <th>Conv. MC</th>
+              <th>Complejidad</th>
+              <th>Uso real</th>
+            </tr>
+          </thead>
+          <tbody id="comp-body"></tbody>
+        </table>
+      </div>
+      <p class="table-note">
+        * LU = método directo, no iterativo. &nbsp;|&nbsp; "—" = no converge en el límite de iteraciones.
+      </p>
+    </div>
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">Iteraciones por Escenario (métodos iterativos)</div>
+      <div class="chart-wrap" style="height:240px"><canvas id="ch-comp"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     TAB 5 — ALGORITMOS
+═══════════════════════════════════════════════ -->
+<div id="tab-algoritmos" class="tab-content">
+  <div class="container" style="margin-top:1rem">
+    <div class="grid-2">
+
+      <div class="card">
+        <div class="card-title">Factorización LU (Doolittle + pivoteo parcial)</div>
+        <div class="algo">
+<span class="kw">function</span> <span class="vr">LU</span>(A, b):<br>
+&nbsp;&nbsp;<span class="cm">// Pivoteo parcial para estabilidad numérica</span><br>
+&nbsp;&nbsp;<span class="kw">for</span> k = <span class="nm">0</span> to n-<span class="nm">1</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;pivot = argmax(|A[i,k]|) <span class="kw">for</span> i ≥ k<br>
+&nbsp;&nbsp;&nbsp;&nbsp;intercambiar filas k ↔ pivot<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> i = k+<span class="nm">1</span> to n-<span class="nm">1</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;L[i,k] = A[i,k] / A[k,k]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;A[i,j] -= L[i,k] * A[k,j]  ∀j≥k<br>
+&nbsp;&nbsp;<span class="cm">// Ly = Pb  (sustitución progresiva)</span><br>
+&nbsp;&nbsp;<span class="kw">for</span> i = <span class="nm">0</span> to n-<span class="nm">1</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;y[i] = b[i] - Σ L[i,j]*y[j]  j&lt;i<br>
+&nbsp;&nbsp;<span class="cm">// Ux = y  (sustitución regresiva)</span><br>
+&nbsp;&nbsp;<span class="kw">for</span> i = n-<span class="nm">1</span> downto <span class="nm">0</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;x[i] = (y[i] - Σ U[i,j]*x[j] j&gt;i) / U[i,i]<br>
+&nbsp;&nbsp;<span class="kw">return</span> x
+        </div>
+        <p class="algo-note">Complejidad O(n³/3) · Usado por: NumPy/SciPy, LAPACK, R-base, GATK</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Jacobi — Actualización síncrona</div>
+        <div class="algo">
+<span class="kw">function</span> <span class="vr">Jacobi</span>(A, b, x0, tol, maxIter):<br>
+&nbsp;&nbsp;x = x0.copy()<br>
+&nbsp;&nbsp;<span class="kw">for</span> k = <span class="nm">1</span> to maxIter:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> i = <span class="nm">0</span> to n-<span class="nm">1</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;σ = Σ A[i,j] * x[j]  <span class="kw">for</span> j ≠ i<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;xNew[i] = (b[i] - σ) / A[i,i]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;err = ‖xNew - x‖∞<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> err &lt; tol: <span class="kw">return</span> xNew, k<br>
+&nbsp;&nbsp;&nbsp;&nbsp;x = xNew<br>
+&nbsp;&nbsp;<span class="kw">return</span> x, maxIter <span class="cm">// no convergió</span>
+        </div>
+        <p class="algo-note">Converge si ρ(D⁻¹(L+U)) &lt; 1 · Paralelizable (scatter-gather HPC)</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Gauss-Seidel — Actualización asíncrona</div>
+        <div class="algo">
+<span class="kw">function</span> <span class="vr">GaussSeidel</span>(A, b, x0, tol, maxIter):<br>
+&nbsp;&nbsp;x = x0.copy()<br>
+&nbsp;&nbsp;<span class="kw">for</span> k = <span class="nm">1</span> to maxIter:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;x_old = x.copy()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> i = <span class="nm">0</span> to n-<span class="nm">1</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm">// usa valores YA actualizados en esta iteración</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;σ_fwd = Σ A[i,j]*x[j]  j&lt;i<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;σ_bwd = Σ A[i,j]*x[j]  j&gt;i<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;x[i] = (b[i] - σ_fwd - σ_bwd) / A[i,i]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> ‖x - x_old‖∞ &lt; tol: <span class="kw">return</span> x, k<br>
+&nbsp;&nbsp;<span class="kw">return</span> x, maxIter
+        </div>
+        <p class="algo-note">ρ(GS) ≈ ρ(Jacobi)² para matrices SPD · ~50% menos iteraciones que Jacobi</p>
+      </div>
+
+      <div class="card">
+        <div class="card-title">SOR — Sobrerelajación Sucesiva</div>
+        <div class="algo">
+<span class="kw">function</span> <span class="vr">SOR</span>(A, b, x0, ω, tol, maxIter):<br>
+&nbsp;&nbsp;x = x0.copy()<br>
+&nbsp;&nbsp;<span class="kw">for</span> k = <span class="nm">1</span> to maxIter:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;x_old = x.copy()<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">for</span> i = <span class="nm">0</span> to n-<span class="nm">1</span>:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;gs = (b[i] - Σ A[i,j]*x[j] j≠i) / A[i,i]<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;x[i] = (<span class="nm">1</span> - ω)*x[i] + ω*gs<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> ‖x - x_old‖∞ &lt; tol: <span class="kw">return</span> x, k<br>
+&nbsp;&nbsp;<span class="kw">return</span> x, maxIter<br>
+<br>
+<span class="cm">// ω_opt = 2 / (1 + √(1 − ρ²_Jacobi))</span><br>
+<span class="cm">// ω ∈ (0,2) · ω=1 ≡ Gauss-Seidel</span>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: span 2">
+        <div class="card-title">Gradiente Conjugado Precondicionado (GCP) — Precondicionador Diagonal</div>
+        <div class="algo">
+<span class="kw">function</span> <span class="vr">GCP</span>(A, b, x0, tol, maxIter):<br>
+&nbsp;&nbsp;<span class="cm">// M = diag(A)  →  precondicionador Jacobi: κ(M⁻¹A) &lt;&lt; κ(A)</span><br>
+&nbsp;&nbsp;Minv = [<span class="nm">1</span>/A[i,i] <span class="kw">for</span> i = <span class="nm">0</span>..n-<span class="nm">1</span>]<br>
+&nbsp;&nbsp;x    = x0.copy()<br>
+&nbsp;&nbsp;r    = b - A*x                               <span class="cm">// residual inicial</span><br>
+&nbsp;&nbsp;z    = Minv * r                              <span class="cm">// precondicionador aplicado</span><br>
+&nbsp;&nbsp;p    = z.copy()                              <span class="cm">// dirección inicial</span><br>
+&nbsp;&nbsp;rz   = r · z<br>
+&nbsp;&nbsp;<span class="kw">for</span> k = <span class="nm">0</span> to maxIter:<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">if</span> ‖r‖₂ &lt; tol: <span class="kw">return</span> x, k         <span class="cm">// convergió</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;Ap    = A * p<br>
+&nbsp;&nbsp;&nbsp;&nbsp;α     = rz / (p · Ap)                    <span class="cm">// paso óptimo</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;x     = x + α*p                          <span class="cm">// actualizar solución</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;r     = r - α*Ap                         <span class="cm">// actualizar residual</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;z     = Minv * r                         <span class="cm">// nuevo precond.</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;rzNew = r · z<br>
+&nbsp;&nbsp;&nbsp;&nbsp;β     = rzNew / rz                       <span class="cm">// coeficiente de conjugación</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;p     = z + β*p                          <span class="cm">// nueva dirección A-conjugada</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;rz    = rzNew<br>
+&nbsp;&nbsp;<span class="kw">return</span> x, maxIter
+        </div>
+        <p class="algo-note">
+          Converge en ≤ n pasos exactos para SPD · Usado por: PLINK2, Salmon, BEAST2, iGraph
+          · κ efectivo = κ(M⁻¹A) &lt;&lt; κ(A)
+        </p>
+      </div>
+
+    </div><!-- /grid-2 -->
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════ -->
+<footer>
+  Bioinformática Computacional · Métodos Numéricos · Ingeniería en Sistemas · 2026
+  &nbsp;|&nbsp; Three.js r128 · Chart.js 3.9 · JavaScript ES6+
+</footer>
+
+<!-- Script propio (al final del body) -->
+<script src="main.js"></script>
+
+</body>
+</html>
